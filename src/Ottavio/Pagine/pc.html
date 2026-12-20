@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="codice" content="__CODICE__">
+  <title>Ottavio PC</title>
+  <link rel="icon" href="/img/pc.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/css/comune.css">
+  <link rel="stylesheet" href="/css/pc.css">
+  <script type="module" src="/js/pc/main.js"></script>
+</head>
+<body>
+  <canvas id="quadrante" title="Clic al centro: microfono acceso o spento"></canvas>
+  <div class="velo"></div>
+
+  <header id="testata" class="zona">
+    <div><div id="marchio">Ottavio</div><small>Il maggiordomo del suo computer</small><small id="stato"></small></div>
+    <div id="centro"><span id="modo">Pronto</span><small id="mic-testo">◌ Microfono spento · prema V</small></div>
+    <div id="orologio"><div id="ora"></div><small id="data"></small><small id="nome-pc"></small></div>
+  </header>
+
+  <aside id="sinistra" class="zona">
+    <section class="pannello"><h3>Carico</h3><div class="indicatori"><canvas id="cpu"></canvas><canvas id="ram"></canvas></div><div id="cpu-storia" class="colonne"></div></section>
+    <section class="pannello"><h3>Dischi</h3><div id="dischi"></div></section>
+    <section class="pannello"><h3>Stato</h3><div id="sistema"></div></section>
+  </aside>
+
+  <aside id="destra" class="zona">
+    <section class="pannello"><h3>Azioni</h3><div id="azioni" class="elenco"><p class="vuoto">Qui vedrà ogni comando che eseguo sul computer, signore.</p></div></section>
+    <section class="pannello"><h3>Conversazione</h3><div id="conversazione" class="elenco"></div></section>
+  </aside>
+
+  <div id="voce" class="zona"><div id="sottotitoli" aria-live="polite"></div></div>
+
+  <div id="barra" class="zona">
+    <button class="bottone" id="mic" title="Microfono (V)">🎙</button>
+    <div id="riga-comandi"><input id="domanda" placeholder="Cosa posso fare per lei, signore?  ( / )" aria-label="Domanda o comando" autocomplete="off"></div>
+    <button class="bottone" id="b-stop" title="Esc" hidden>■ Stop</button>
+    <button class="bottone" id="b-nuova" title="Nuova conversazione">Nuova</button>
+    <button class="bottone" id="b-aiuto" title="Aiuto (?)">?</button>
+    <button class="bottone" id="b-impostazioni" title="Impostazioni">⚙</button>
+  </div>
+
+  <section id="impostazioni" class="riquadro pannello">
+    <h3>Voce</h3>
+    <label>Voce di Ottavio <select id="s-voce"></select></label>
+    <label>Velocità <input type="range" id="s-velocita" min="0.7" max="1.4" step="0.05"></label>
+    <label>Risposta vocale <input type="checkbox" id="s-parla"></label>
+    <label>Risponde solo se dico «Ottavio» <input type="checkbox" id="s-nome"></label>
+    <label>Microfono acceso all'avvio <input type="checkbox" id="s-mic"></label>
+    <h3>Claude</h3>
+    <label>Modello <select id="s-modello"><option value="haiku">Veloce</option><option value="sonnet">Bilanciato</option><option value="opus">Massimo</option></select></label>
+    <div class="nota" id="stato-claude"></div>
+    <p class="nota">Claude lavora in modalità automatica. Ha istruzione di chiedere conferma prima delle azioni delicate, ma è una regola, non un blocco: tenga d'occhio il riquadro Azioni.</p>
+    <div class="bottoni"><button class="bottone" id="s-prova">Prova la voce</button><button class="bottone" id="s-ricontrolla">Ricontrolla</button></div>
+  </section>
+
+  <section id="aiuto" class="riquadro pannello">
+    <h3>Cosa può chiedere</h3>
+    <p class="nota">Accenda il microfono con V e cominci con «Ottavio…». Se è aperta anche la pagina delle note dica «Ottavio PC…». Un clic su un esempio lo esegue davvero.</p>
+    <div class="gruppi">
+      <div><h4>Programmi e siti</h4><button class="esempio">Apri il Blocco note</button><button class="esempio">Apri YouTube e cerca ricette per il pane</button><button class="esempio">Apri la cartella Download</button></div>
+      <div><h4>File</h4><button class="esempio">Quali sono i file più grandi nei Download?</button><button class="esempio">Trova i PDF che ho scaricato questa settimana</button></div>
+      <div><h4>Sistema</h4><button class="esempio">C'è qualcosa che rallenta il computer?</button><button class="esempio">Quanto spazio libero ho?</button></div>
+      <div><h4>Conversazione</h4><button class="esempio">Stop</button><button class="esempio">Nuova conversazione</button><button class="esempio">Smetti di ascoltare</button></div>
+    </div>
+    <div class="bottoni"><button class="bottone" id="aiuto-chiudi">Chiudi</button></div>
+  </section>
+
+  <div id="avvio"><img src="/img/pc.png" alt=""><div id="avvio-testo"></div><button class="bottone" id="avvio-vai">Entra</button></div>
+</body>
+</html>
