@@ -1,89 +1,89 @@
-// La pagina del PC: mostra ogni azione che Claude esegue sul computer, la conversazione e lo stato del sistema.
-import {Assistente} from '../comune/assistente.js';
-import {$} from '../comune/pagina.js';
-import {perHtml} from '../comune/testo.js';
-import {statoDi} from '../comune/onda.js';
-import {Quadrante} from './quadrante.js';
-import {Sistema} from './sistema.js';
+// The PC page: shows every action Claude takes on the computer, the conversation and the system status.
+import {Assistant} from '../shared/assistant.js';
+import {$} from '../shared/page.js';
+import {escapeHtml} from '../shared/text.js';
+import {stateOf} from '../shared/waveform.js';
+import {Dial} from './dial.js';
+import {SystemPanel} from './system.js';
 
-const STRUMENTI = {PowerShell: 'Eseguo un comando', Bash: 'Eseguo un comando', Read: 'Leggo', Write: 'Scrivo', Edit: 'Modifico', Glob: 'Cerco file', Grep: 'Cerco nei testi', WebSearch: 'Cerco sul web', WebFetch: 'Apro una pagina'};
-const MODI = {parla: 'Parlo', lavora: 'Al lavoro', pensa: 'Sto pensando', ascolta: 'In ascolto', riposa: 'Pronto'};
+const TOOL_LABELS = {PowerShell: 'Eseguo un comando', Bash: 'Eseguo un comando', Read: 'Leggo', Write: 'Scrivo', Edit: 'Modifico', Glob: 'Cerco file', Grep: 'Cerco nei testi', WebSearch: 'Cerco sul web', WebFetch: 'Apro una pagina'};
+const MODE_LABELS = {speaking: 'Parlo', working: 'Al lavoro', thinking: 'Sto pensando', listening: 'In ascolto', idle: 'Pronto'};
 
-function aggiungi(elenco, elemento, massimo = 40) {
-  elenco.querySelector('.vuoto')?.remove();
-  elenco.append(elemento);
-  while (elenco.children.length > massimo) elenco.firstChild.remove();
-  elenco.scrollTop = elenco.scrollHeight;
+function append(list, element, max = 40) {
+  list.querySelector('.empty')?.remove();
+  list.append(element);
+  while (list.children.length > max) list.firstChild.remove();
+  list.scrollTop = list.scrollHeight;
 }
 
-class PaginaPc extends Assistente {
-  #azioni = new Map();
-  #partita = 0;
+class PcPage extends Assistant {
+  #actions = new Map();
+  #enteredAt = 0;
 
   constructor() { super('pc'); }
 
-  async prepara() {
-    this.quadrante = new Quadrante();
-    this.sistema = new Sistema(this.server, testo => { if (this.avviato && !this.occupato && !this.parlato.parla) this.di(testo); });
-    $('#quadrante').addEventListener('click', ({clientX, clientY}) => { if (this.quadrante.contiene(clientX, clientY)) this.cambiaMicrofono(); });
-    $('#b-stop').onclick = () => { this.interrompi(); this.di('Interrotto, signore.'); };
-    $('#b-nuova').onclick = () => this.nuovaConversazione();
-    requestAnimationFrame(() => this.#fotogramma());
-    await this.sistema.apri();
+  async prepare() {
+    this.dial = new Dial();
+    this.system = new SystemPanel(this.api, text => { if (this.started && !this.busy && !this.speaker.speaking) this.say(text); });
+    $('#dial').addEventListener('click', ({clientX, clientY}) => { if (this.dial.contains(clientX, clientY)) this.toggleMicrophone(); });
+    $('#b-stop').onclick = () => { this.interrupt(); this.say('Interrotto, signore.'); };
+    $('#b-new').onclick = () => this.newConversation();
+    requestAnimationFrame(() => this.#frame());
+    await this.system.start();
   }
 
-  passiDiAvvio() { return ['Indosso il papillon', 'Controllo lo stato del computer', 'Preparo la voce', 'Al suo servizio']; }
+  startupSteps() { return ['Indosso il papillon', 'Controllo lo stato del computer', 'Preparo la voce', 'Al suo servizio']; }
 
-  presentazione() {
-    const {stato} = this.sistema;
-    return stato ? `Processore al ${stato.cpu}%, memoria al ${stato.ram}%${stato.batteria === null ? '' : `, batteria al ${stato.batteria}%`}.` : '';
+  introduction() {
+    const {status} = this.system;
+    return status ? `Processore al ${status.cpu}%, memoria al ${status.ram}%${status.battery === null ? '' : `, batteria al ${status.battery}%`}.` : '';
   }
 
-  alVia() { this.#partita = performance.now(); }
+  onStart() { this.#enteredAt = performance.now(); }
 
-  #fotogramma() {
-    const tempo = performance.now() / 1000, entrata = this.avviato ? 1 - (1 - Math.min(1, (performance.now() - this.#partita) / 1400)) ** 3 : 0;
-    this.parlato.anima();
-    this.quadrante.fotogramma(tempo, this, entrata);
-    this.sistema.fotogramma(tempo, entrata);
-    requestAnimationFrame(() => this.#fotogramma());
+  #frame() {
+    requestAnimationFrame(() => this.#frame());   // booked first, so one failed frame cannot stop the animation
+    const time = performance.now() / 1000, entry = this.started ? 1 - (1 - Math.min(1, (performance.now() - this.#enteredAt) / 1400)) ** 3 : 0;
+    this.speaker.animate();
+    this.dial.frame(time, this, entry);
+    this.system.frame(time, entry);
   }
 
-  /** Se la pagina delle note è davanti, a un semplice «Ottavio» risponde lei. */
-  spettaAMe() { return !this.sistema.noteInPrimoPiano; }
+  /** When the notes page is in front, a plain «Ottavio» is for it. */
+  isMine() { return !this.system.notesInFront; }
 
-  aggiornaModo() {
-    $('#modo').textContent = MODI[statoDi(this)];
-    $('#b-stop').hidden = !this.occupato && !this.parlato.parla;
+  updateMode() {
+    $('#mode').textContent = MODE_LABELS[stateOf(this)];
+    $('#b-stop').hidden = !this.busy && !this.speaker.speaking;
   }
 
-  messaggio(chi, testo) { aggiungi($('#conversazione'), Object.assign(document.createElement('div'), {className: 'messaggio ' + chi, textContent: testo})); }
+  addMessage(who, text) { append($('#conversation'), Object.assign(document.createElement('div'), {className: 'message ' + who, textContent: text})); }
 
-  strumento({id, name, input}) {
-    const azione = document.createElement('div'), cosa = input.command ?? input.file_path ?? input.pattern ?? input.query ?? input.url ?? input.description ?? '';
-    azione.className = 'azione';
-    azione.innerHTML = `<b>${perHtml(STRUMENTI[name] ?? name)}</b>${cosa ? `<code>${perHtml(String(cosa).slice(0, 300))}</code>` : ''}`;
-    this.#azioni.set(id, azione);
-    aggiungi($('#azioni'), azione);
+  onToolUse({id, name, input}) {
+    const action = document.createElement('div'), detail = input.command ?? input.file_path ?? input.pattern ?? input.query ?? input.url ?? input.description ?? '';
+    action.className = 'action';
+    action.innerHTML = `<b>${escapeHtml(TOOL_LABELS[name] ?? name)}</b>${detail ? `<code>${escapeHtml(String(detail).slice(0, 300))}</code>` : ''}`;
+    this.#actions.set(id, action);
+    append($('#actions'), action);
   }
 
-  esitoStrumento({tool_use_id: id, is_error: errore, content}) {
-    const azione = this.#azioni.get(id);
-    if (!azione) return;
-    this.#azioni.delete(id);
-    azione.classList.add(errore ? 'fallita' : 'riuscita');
-    if (!errore) return;
-    const testo = typeof content === 'string' ? content : (content ?? []).map(c => c.text ?? '').join(' ');
-    const motivo = /permission|denied|not allowed|blocked/i.test(testo) ? 'Bloccato dal controllo di sicurezza' : testo.slice(0, 120);
-    azione.append(Object.assign(document.createElement('small'), {textContent: motivo}));
+  onToolResult({tool_use_id: id, is_error: failed, content}) {
+    const action = this.#actions.get(id);
+    if (!action) return;
+    this.#actions.delete(id);
+    action.classList.add(failed ? 'failed' : 'ok');
+    if (!failed) return;
+    const text = typeof content === 'string' ? content : (content ?? []).map(c => c.text ?? '').join(' ');
+    const reason = /permission|denied|not allowed|blocked/i.test(text) ? 'Bloccato dal controllo di sicurezza' : text.slice(0, 120);
+    action.append(Object.assign(document.createElement('small'), {textContent: reason}));
   }
 
-  interrotto() {
-    for (const azione of this.#azioni.values()) azione.classList.add('fallita');
-    this.#azioni.clear();
+  onInterrupted() {
+    for (const action of this.#actions.values()) action.classList.add('failed');
+    this.#actions.clear();
   }
 
-  tasto(tasto) { if (tasto === 'escape' && !$('#b-stop').hidden) $('#b-stop').click(); }
+  onKey(key) { if (key === 'escape' && !$('#b-stop').hidden) $('#b-stop').click(); }
 }
 
-new PaginaPc().inizia();
+new PcPage().boot();

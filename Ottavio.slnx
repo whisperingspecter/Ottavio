@@ -3,6 +3,6 @@
     <Project Path="src/Ottavio/Ottavio.csproj" />
   </Folder>
   <Folder Name="/test/">
-    <Project Path="test/Ottavio.Test/Ottavio.Test.csproj" />
+    <Project Path="test/Ottavio.Tests/Ottavio.Tests.csproj" />
   </Folder>
 </Solution>

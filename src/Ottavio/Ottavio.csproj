@@ -3,16 +3,17 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <Version>1.0.0</Version>
+    <!-- required by the LibraryImport source generator -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <ApplicationIcon>Risorse\note.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\notes.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Ottavio.Test" />
-    <Using Include="Ottavio.Base" />
-    <EmbeddedResource Include="Istruzioni\*.md" LogicalName="Istruzioni.%(Filename)" />
-    <EmbeddedResource Include="Pagine\*.html" LogicalName="Pagine.%(Filename)" />
-    <Content Include="Risorse\*" CopyToOutputDirectory="PreserveNewest" />
+    <InternalsVisibleTo Include="Ottavio.Tests" />
+    <Using Include="Ottavio.Core" />
+    <EmbeddedResource Include="Prompts\*.md" LogicalName="Prompts.%(Filename)" />
+    <EmbeddedResource Include="Pages\*.html" LogicalName="Pages.%(Filename)" />
+    <Content Include="Assets\*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\vault-demo\**" LinkBase="vault-demo" CopyToOutputDirectory="PreserveNewest" />
     <Content Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

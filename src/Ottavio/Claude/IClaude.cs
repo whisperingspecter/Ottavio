@@ -2,19 +2,19 @@ using System.Threading.Channels;
 
 namespace Ottavio.Claude;
 
-/// <summary>Claude Code visto dal resto del programma: nei test se ne usa uno finto.</summary>
+/// <summary>Claude Code as the rest of the program sees it. Tests swap in a fake.</summary>
 interface IClaude
 {
-    Task<StatoClaude> StatoAsync(bool ricontrolla = false);
-    ISessioneClaude Avvia(string cartella, IReadOnlyList<string> argomenti);
+    Task<ClaudeStatus> GetStatusAsync(bool refresh = false);
+    IClaudeSession Start(string workingFolder, IReadOnlyList<string> arguments);
 }
 
-sealed record StatoClaude(bool Trovato, bool Collegato);
+sealed record ClaudeStatus(bool Found, bool LoggedIn);
 
-/// <summary>Un processo che resta acceso: una riga JSON per messaggio, in entrata e in uscita.</summary>
-interface ISessioneClaude : IDisposable
+/// <summary>A long-lived process speaking stream-json: one JSON message per line, in both directions.</summary>
+interface IClaudeSession : IDisposable
 {
-    bool Attiva { get; }
-    ChannelReader<string> Righe { get; }
-    Task InviaAsync(object messaggio);
+    bool IsAlive { get; }
+    ChannelReader<string> Lines { get; }
+    Task SendAsync(object message);
 }

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
@@ -5,69 +6,70 @@ using System.Threading.Channels;
 
 namespace Ottavio.Claude;
 
-sealed class ClaudeCode(ILogger<ClaudeCode> registro) : IClaude, IDisposable
+sealed class ClaudeCode(ILogger<ClaudeCode> logger) : IClaude, IDisposable
 {
-    readonly SemaphoreSlim controllo = new(1);
-    StatoClaude? stato;
-    string? programma;
+    static readonly TimeSpan StatusTimeout = TimeSpan.FromSeconds(20);
+    readonly SemaphoreSlim statusGate = new(1);
+    ClaudeStatus? status;
+    string? executable;
 
-    /// <summary>Cerca claude.exe nel PATH, nell'installazione dell'utente e dentro l'app Claude.</summary>
-    public static string? Trova()
+    /// <summary>Looks for claude.exe on the PATH, in the user's install folder and inside the Claude desktop app.</summary>
+    public static string? Locate()
     {
-        var utente = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var locale = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var nelPath = (Environment.GetEnvironmentVariable("PATH") ?? "")
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var onPath = (Environment.GetEnvironmentVariable("PATH") ?? "")
             .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(c => Path.Combine(c, "claude.exe"));
-        return nelPath.Append(Path.Combine(utente, ".local", "bin", "claude.exe")).FirstOrDefault(File.Exists)
-            ?? NellApp(Path.Combine(locale, "Claude-Data"));
+            .Select(folder => Path.Combine(folder, "claude.exe"));
+        return onPath.Append(Path.Combine(home, ".local", "bin", "claude.exe")).FirstOrDefault(File.Exists)
+            ?? InsideDesktopApp(Path.Combine(localAppData, "Claude-Data"));
     }
 
-    static string? NellApp(string radice) => !Directory.Exists(radice) ? null : Directory
-        .EnumerateDirectories(radice)
-        .Select(c => Path.Combine(c, "claude-code")).Where(Directory.Exists)
-        .SelectMany(c => Directory.EnumerateFiles(c, "claude.exe", new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 3, IgnoreInaccessible = true }))
+    static string? InsideDesktopApp(string root) => !Directory.Exists(root) ? null : Directory
+        .EnumerateDirectories(root)
+        .Select(folder => Path.Combine(folder, "claude-code")).Where(Directory.Exists)
+        .SelectMany(folder => Directory.EnumerateFiles(folder, "claude.exe", new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 3, IgnoreInaccessible = true }))
         .MaxBy(File.GetLastWriteTimeUtc);
 
-    public async Task<StatoClaude> StatoAsync(bool ricontrolla = false)
+    public async Task<ClaudeStatus> GetStatusAsync(bool refresh = false)
     {
-        await controllo.WaitAsync();
+        await statusGate.WaitAsync();
         try
         {
-            if (stato is not null && !ricontrolla) return stato;
-            programma = Trova();
-            return stato = new StatoClaude(programma is not null, programma is not null && await CollegatoAsync(programma));
+            if (status is not null && !refresh) return status;
+            executable = Locate();
+            return status = new ClaudeStatus(executable is not null, executable is not null && await IsLoggedInAsync(executable));
         }
-        finally { controllo.Release(); }
+        finally { statusGate.Release(); }
     }
 
-    async Task<bool> CollegatoAsync(string exe)
+    async Task<bool> IsLoggedInAsync(string exe)
     {
         try
         {
-            using var p = Process.Start(Nascosto(exe, ["auth", "status"]))!;
-            p.StandardInput.Close();
-            using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-            using var json = JsonDocument.Parse(await p.StandardOutput.ReadToEndAsync(limite.Token));
-            return json.RootElement.TryGetProperty("loggedIn", out var v) && v.ValueKind == JsonValueKind.True;
+            using var process = Process.Start(Hidden(exe, ["auth", "status"]))!;
+            process.StandardInput.Close();
+            using var timeout = new CancellationTokenSource(StatusTimeout);
+            using var json = JsonDocument.Parse(await process.StandardOutput.ReadToEndAsync(timeout.Token));
+            return json.RootElement.TryGetProperty("loggedIn", out var value) && value.ValueKind == JsonValueKind.True;
         }
-        catch (Exception e) when (e is JsonException or OperationCanceledException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        catch (Exception e) when (e is JsonException or OperationCanceledException or InvalidOperationException or Win32Exception)
         {
-            registro.StatoClaudeIlleggibile(e);
+            logger.ClaudeStatusUnreadable(e);
             return false;
         }
     }
 
-    public ISessioneClaude Avvia(string cartella, IReadOnlyList<string> argomenti)
+    public IClaudeSession Start(string workingFolder, IReadOnlyList<string> arguments)
     {
-        var info = Nascosto(programma ?? throw new InvalidOperationException("Claude Code non trovato"), argomenti);
-        info.WorkingDirectory = cartella;
-        var processo = Process.Start(info) ?? throw new InvalidOperationException("Claude Code non parte");
-        registro.ClaudeAcceso(processo.Id);
-        return new Sessione(processo);
+        var info = Hidden(executable ?? throw new InvalidOperationException("Claude Code not found"), arguments);
+        info.WorkingDirectory = workingFolder;
+        var process = Process.Start(info) ?? throw new InvalidOperationException("Claude Code did not start");
+        logger.ClaudeStarted(process.Id);
+        return new Session(process);
     }
 
-    static ProcessStartInfo Nascosto(string exe, IReadOnlyList<string> argomenti) => new(exe, argomenti)
+    static ProcessStartInfo Hidden(string exe, IReadOnlyList<string> arguments) => new(exe, arguments)
     {
         UseShellExecute = false,
         CreateNoWindow = true,
@@ -77,40 +79,40 @@ sealed class ClaudeCode(ILogger<ClaudeCode> registro) : IClaude, IDisposable
         StandardInputEncoding = new UTF8Encoding(false),
     };
 
-    public void Dispose() => controllo.Dispose();
+    public void Dispose() => statusGate.Dispose();
 
-    sealed class Sessione : ISessioneClaude
+    sealed class Session : IClaudeSession
     {
-        readonly Process processo;
-        readonly Channel<string> righe = Channel.CreateUnbounded<string>(new() { SingleWriter = true });
+        readonly Process process;
+        readonly Channel<string> lines = Channel.CreateUnbounded<string>(new() { SingleWriter = true });
 
-        public Sessione(Process processo)
+        public Session(Process process)
         {
-            this.processo = processo;
-            _ = LeggiAsync();
+            this.process = process;
+            _ = PumpOutputAsync();
         }
 
-        public bool Attiva => !righe.Reader.Completion.IsCompleted && !processo.HasExited;
-        public ChannelReader<string> Righe => righe.Reader;
+        public bool IsAlive => !lines.Reader.Completion.IsCompleted && !process.HasExited;
+        public ChannelReader<string> Lines => lines.Reader;
 
-        async Task LeggiAsync()
+        async Task PumpOutputAsync()
         {
-            try { while (await processo.StandardOutput.ReadLineAsync() is { } riga) righe.Writer.TryWrite(riga); }
-            catch (Exception e) when (e is IOException or ObjectDisposedException or InvalidOperationException) { /* processo chiuso */ }
-            finally { righe.Writer.TryComplete(); }
+            try { while (await process.StandardOutput.ReadLineAsync() is { } line) lines.Writer.TryWrite(line); }
+            catch (Exception e) when (e is IOException or ObjectDisposedException or InvalidOperationException) { /* process gone */ }
+            finally { lines.Writer.TryComplete(); }
         }
 
-        public async Task InviaAsync(object messaggio)
+        public async Task SendAsync(object message)
         {
-            await processo.StandardInput.WriteLineAsync(JsonSerializer.Serialize(messaggio));
-            await processo.StandardInput.FlushAsync();
+            await process.StandardInput.WriteLineAsync(JsonSerializer.Serialize(message));
+            await process.StandardInput.FlushAsync();
         }
 
         public void Dispose()
         {
-            try { if (!processo.HasExited) processo.Kill(entireProcessTree: true); }
-            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { /* già chiuso */ }
-            processo.Dispose();
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
+            catch (Exception e) when (e is InvalidOperationException or Win32Exception) { /* already exited */ }
+            process.Dispose();
         }
     }
 }

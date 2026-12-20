@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ottavio-token" content="__TOKEN__">
+  <title>Ottavio</title>
+  <link rel="icon" href="/img/notes.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/css/shared.css">
+  <link rel="stylesheet" href="/css/notes.css">
+  <script type="module" src="/js/notes/main.js"></script>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <canvas id="map"></canvas>
+  <div class="overlay"></div>
+
+  <header id="topbar" class="zone">
+    <div><div id="brand">Ottavio</div><small>Il maggiordomo delle sue note</small><small id="status"></small></div>
+    <div id="center"><span id="mode">Panoramica</span><small id="mic-label">◌ Microfono spento · prema V</small></div>
+    <div id="clock"><div id="time"></div><small id="date"></small><small id="generated"></small></div>
+  </header>
+
+  <aside id="left" class="zone">
+    <section class="panel"><h3>Riepilogo</h3><div class="summary"><canvas id="gauge"></canvas><div id="stats"></div></div></section>
+    <section class="panel"><h3>Settori</h3><div id="sectors"></div></section>
+    <section class="panel" id="p-activity"><h3>Attività · 14 giorni</h3><div id="activity" class="bars"></div></section>
+    <section class="panel" id="p-top"><h3>Le più collegate</h3><div id="top-notes"></div></section>
+  </aside>
+
+  <section id="card" class="zone panel">
+    <h3>Nota scelta</h3>
+    <div id="card-title"></div>
+    <div id="card-path"></div>
+    <div id="card-meta"></div>
+    <div id="card-tags"></div>
+    <p id="card-text"></p>
+    <div id="card-links"></div>
+    <div class="buttons">
+      <a class="btn" id="card-open" href="#">Apri in Obsidian</a>
+      <button class="btn" id="card-read">Leggi</button>
+      <button class="btn" id="card-close">Chiudi</button>
+    </div>
+  </section>
+
+  <div id="timeline-date" class="zone"></div>
+  <div id="node-tooltip" hidden></div>
+
+  <div id="voice" class="zone"><div id="subtitles" aria-live="polite"></div><canvas id="core" title="Microfono acceso o spento"></canvas></div>
+
+  <div id="toolbar" class="zone">
+    <button class="btn" id="mic" title="Microfono (V)">🎙</button>
+    <div id="command-line"><input id="prompt" placeholder="Cosa posso fare per lei, signore?  ( / )" aria-label="Domanda o comando" autocomplete="off"><div id="suggestions" hidden></div></div>
+    <button class="btn" id="b-rotate" title="Spazio">Rotazione</button>
+    <button class="btn" id="b-folders" title="S">Cartelle</button>
+    <button class="btn" id="b-timeline" title="T">Cronologia</button>
+    <button class="btn" id="b-overview" title="Esc">Panoramica</button>
+    <button class="btn" id="b-help" title="Aiuto (?)">?</button>
+    <button class="btn" id="b-settings" title="Impostazioni">⚙</button>
+  </div>
+
+  <div id="confirm" class="popup"><span id="confirm-text"></span> <button class="btn" id="confirm-yes">Sì</button> <button class="btn" id="confirm-no">No</button></div>
+
+  <section id="settings" class="popup panel">
+    <h3>Voce</h3>
+    <label>Voce di Ottavio <select id="s-voice"></select></label>
+    <label>Velocità <input type="range" id="s-rate" min="0.7" max="1.4" step="0.05"></label>
+    <label>Risposta vocale <input type="checkbox" id="s-speak"></label>
+    <label>Risponde solo se dico «Ottavio» <input type="checkbox" id="s-wake-word"></label>
+    <label>Microfono acceso all'avvio <input type="checkbox" id="s-mic"></label>
+    <h3>Claude</h3>
+    <label>Modello <select id="s-model"><option value="haiku">Veloce</option><option value="sonnet">Bilanciato</option><option value="opus">Massimo</option></select></label>
+    <label>Permessi <select id="s-permissions"><option value="read">Solo lettura</option><option value="write">Può modificare le note</option></select></label>
+    <div class="hint" id="claude-status"></div>
+    <div class="buttons"><button class="btn" id="s-test">Prova la voce</button><button class="btn" id="s-new">Nuova conversazione</button><button class="btn" id="s-recheck">Ricontrolla</button></div>
+  </section>
+
+  <section id="help" class="popup panel">
+    <h3>Cosa può chiedere</h3>
+    <p class="hint">Accenda il microfono con V e cominci con «Ottavio…», oppure scriva nella barra. Un clic su un esempio lo prova.</p>
+    <div class="groups">
+      <div><h4>Trovare</h4><button class="example">Mostrami il piano orto</button><button class="example">Cerca ricettario</button><button class="example">Indietro</button><button class="example">Panoramica</button></div>
+      <div><h4>Leggere</h4><button class="example">Leggi la nota</button><button class="example">Quali sono i collegamenti</button><button class="example">Apri in Obsidian</button><button class="example">Riepilogo</button></div>
+      <div><h4>Vista</h4><button class="example">Isola il settore cucina</button><button class="example">Note isolate</button><button class="example">Mostra tutto</button><button class="example">Cronologia</button></div>
+      <div><h4>Chiedere a Claude</h4><button class="example">Cosa devo seminare questo mese?</button><button class="example">Riassumi il diario dell'orto</button><button class="example">Nuova conversazione</button></div>
+      <div><h4>Fare</h4><button class="example">Prendi nota</button><button class="example">Apri la calcolatrice</button><button class="example">Aggiorna la mappa</button><button class="example">Smetti di ascoltare</button></div>
+    </div>
+    <div class="buttons"><button class="btn" id="help-close">Chiudi</button></div>
+  </section>
+
+  <div id="splash"><img src="/img/notes.png" alt=""><div id="splash-text"></div><button class="btn" id="splash-go">Entra</button></div>
+</body>
+</html>

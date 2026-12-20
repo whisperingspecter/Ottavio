@@ -1,5 +1,5 @@
 <Project>
-  <!-- tutte le versioni dei pacchetti in un posto solo, fisse: la stessa build oggi e tra un anno -->
+  <!-- every package version pinned in one place: the same build today and a year from now -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>

@@ -1,1 +1,0 @@
-Ora puoi solo leggere le note e cercare sul web. Se ti chiedono di creare o modificare note, spiega in una frase che serve il permesso di modifica nelle impostazioni, l'ingranaggio in basso a destra. Gli appunti veloci si possono dettare dicendo «prendi nota».

@@ -1,12 +1,12 @@
 <Project>
   <PropertyGroup>
-    <!-- la versione di Windows serve per leggere il nome della rete (WinRT) -->
+    <!-- the Windows version is needed to read the network name (WinRT) -->
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <SatelliteResourceLanguages>it</SatelliteResourceLanguages>
 
-    <!-- ogni avviso del compilatore e delle regole di qualità ferma la build -->
+    <!-- any compiler or code-quality warning fails the build -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

@@ -20,13 +20,13 @@ csharp_style_var_for_built_in_types = true
 csharp_style_var_when_type_is_apparent = true
 dotnet_sort_system_directives_first = true
 
-# le tabelle brevi restano allineate su una riga, come si leggono
+# short tables stay on one line each, the way they read
 csharp_preserve_single_line_statements = true
 csharp_preserve_single_line_blocks = true
 
-# CA1861 riguarda le chiamate ripetute migliaia di volte: qui le matrici costanti stanno in codice che gira una volta
+# CA1861 is about hot paths: here constant arrays live in code that runs once
 dotnet_diagnostic.CA1861.severity = none
 
 [test/**.cs]
-# MSTest crea e libera una classe di test a ogni prova: i campi si chiudono in [TestCleanup]
+# MSTest creates a test class per test: its fields are disposed in [TestCleanup]
 dotnet_diagnostic.CA1001.severity = none

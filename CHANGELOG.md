@@ -1,11 +1,12 @@
-# Novità
+# Changelog
 
 ## 1.0.0
-Prima versione pubblica.
+First public release.
 
-- Mappa 3D delle note Markdown, con settori, collegamenti, note isolate e cronologia.
-- Comandi semplici eseguiti subito, a voce o scritti; le domande vere passano a Claude Code.
-- Pagina del PC: Claude agisce sul computer ed elenca ogni comando, con lo Stop sempre a portata.
-- Estensione per l'app desktop di Claude (server MCP).
-- Server locale protetto: un codice per pagina, controllo dell'origine, Content Security Policy.
-- 67 test automatici, compresa la logica JavaScript delle pagine.
+- 3D map of Markdown notes, with sectors, links, orphan notes and a timeline.
+- Simple commands run at once, spoken or typed; real questions go to Claude Code.
+- PC page: Claude acts on the computer and lists every command, with Stop always at hand.
+- Extension for the Claude desktop app (MCP server).
+- Locked-down local server: one token per page, origin checks, Content Security Policy.
+- 68 automated tests, including the pages' JavaScript logic.
+- Code and docs in English; the interface and voice stay Italian.

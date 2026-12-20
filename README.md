@@ -2,132 +2,134 @@
 
 [![test](https://github.com/whisperingspecter/Ottavio/actions/workflows/test.yml/badge.svg)](https://github.com/whisperingspecter/Ottavio/actions/workflows/test.yml)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
-[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](#cosa-serve)
-[![Licenza MIT](https://img.shields.io/badge/licenza-MIT-green)](LICENSE)
+[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](#requirements)
+[![MIT license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Un maggiordomo digitale per Windows: gli parli, lui trova le tue note, risponde e, se glielo chiedi, si occupa anche del computer. Con il papillon, e sempre dandoti del lei.
+**A voice-driven digital butler for Windows.** Talk to him and he finds your notes, answers questions about them and, if you ask, takes care of your computer too. Bow tie included.
 
-> **In English:** Ottavio is a voice-driven digital butler for Windows. It draws your Markdown notes (e.g. an Obsidian vault) as a 3D map, answers questions about them through Claude Code, and can operate your PC while listing every command it runs. C# / ASP.NET Core server, dependency-free ES modules, 67 automated tests. The interface speaks Italian.
+*[Leggi in italiano](README.it.md)* · The code and docs are in English; Ottavio himself speaks Italian, because his voice commands and personality do.
 
-![La mappa delle note in 3D, con una nota scelta e i suoi collegamenti](docs/anteprima.jpg)
+![The notes drawn as a 3D map, with one note selected and its links lit up](docs/preview.jpg)
 
-*Le note nell'immagine sono inventate: sono quelle di prova incluse nel progetto.*
+*The notes in the picture are made up: they are the demo vault that ships with the project.*
 
-## Cosa fa
-Ottavio ha due pagine, ognuna nella sua finestra.
+## What it does
+Ottavio has two pages, each in its own window.
 
-**Le note** (azzurra)
-- Disegna in 3D una cartella di file Markdown, per esempio un vault di Obsidian: ogni nota è un punto, ogni link un filo luminoso.
-- Esegue subito i comandi semplici, a voce o scritti: «mostrami il piano orto», «isola il settore cucina», «prendi nota: comprare i semi».
-- Passa a Claude le domande vere, come «quando semino il basilico?», e mostra sulla mappa la nota di cui parla.
+**Notes** (cyan)
+- Draws a folder of Markdown files, such as an Obsidian vault, as a 3D map: every note is a star, every link a glowing thread.
+- Runs simple commands at once, spoken or typed: «mostrami il piano orto» (show me the garden plan), «isola il settore cucina», «prendi nota: comprare i semi».
+- Passes real questions to Claude, such as «quando semino il basilico?», and highlights on the map the note it is talking about.
 
-**Il PC** (ottone)
-- Apre programmi e siti, cerca e ordina file, controlla lo stato del sistema.
-- Elenca ogni comando mentre lo esegue, con un pulsante Stop.
-- Avvisa quando la batteria o lo spazio su disco stanno finendo.
+**PC** (brass)
+- Opens programs and web sites, finds and tidies files, checks the state of the system.
+- Lists every command while it runs, with a Stop button always at hand.
+- Speaks up when the battery or disk space runs low.
 
-Si può anche aggiungere all'app desktop di Claude come estensione, e parlare a Ottavio da lì.
+It can also be added to the Claude desktop app as an extension, so you can talk to Ottavio from there.
 
-## Cosa serve
-- Windows 10 (2004) o 11, con Microsoft Edge
-- [Claude Code](https://claude.com/claude-code) con un account che lo include. Le domande consumano i limiti di quell'account. Senza Claude funzionano comunque la mappa e i comandi semplici.
+## Requirements
+- Windows 10 (2004) or 11, with Microsoft Edge
+- [Claude Code](https://claude.com/claude-code) with an account that includes it. Questions count against that account's limits. Without Claude the map and the simple commands still work.
 
-## Scaricare
-Nella pagina [Releases](https://github.com/whisperingspecter/Ottavio/releases) c'è uno zip con `Ottavio.exe`, che non chiede di installare .NET. Si estrae in una cartella che resta al suo posto e si avvia; per le icone sul desktop:
+## Download
+The [Releases](https://github.com/whisperingspecter/Ottavio/releases) page has a zip with `Ottavio.exe`, which does not need .NET installed. Extract it to a folder that will stay where it is, then run it. To add desktop shortcuts:
 
 ```powershell
-.\Ottavio.exe installa
+.\Ottavio.exe install
 ```
 
-## Avviare dal codice
-Serve il [.NET 10 SDK](https://dotnet.microsoft.com/download).
+## Run from source
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```powershell
 dotnet run --project src/Ottavio -c Release
 ```
 
-Si apre la pagina con le note di prova. Gli altri comandi vanno in fondo, dopo `--`:
+This opens the notes page on the demo vault. Other commands go at the end, after `--`:
 
-| Comando | Cosa fa |
+| Command | What it does |
 |---|---|
-| `note` | apre la pagina delle note (predefinito) |
-| `pc` | apre la pagina del PC |
-| `servi` | tiene acceso solo il server, senza finestre |
-| `collega` | accede a Claude |
-| `installa` | crea le icone, con Ctrl+Alt+O e Ctrl+Alt+P. Con `--con-windows` il server parte all'accensione |
-| `disinstalla` | toglie le icone |
-| `estensione` | crea `Ottavio.mcpb` per l'app desktop di Claude |
+| `notes` | opens the notes page (default) |
+| `pc` | opens the PC page |
+| `serve` | runs only the server, with no window |
+| `login` | signs in to Claude |
+| `install` | creates the shortcuts, with Ctrl+Alt+O and Ctrl+Alt+P. With `--autostart` the server starts with Windows |
+| `uninstall` | removes the shortcuts |
+| `extension [file]` | creates `Ottavio.mcpb` for the Claude desktop app |
 
-Prima di `installa` ed `estensione` conviene pubblicare il programma in una cartella che resta al suo posto, perché le icone puntano lì:
+Before `install` and `extension`, publish the program to a folder that will stay put, because the shortcuts point there:
 
 ```powershell
-dotnet publish src/Ottavio -c Release -o C:/Programmi/Ottavio
+dotnet publish src/Ottavio -c Release -o C:/Programs/Ottavio
 ```
 
-## Usare le proprie note
-Al primo avvio nasce `%LOCALAPPDATA%\Ottavio\impostazioni.json`. Basta indicare la cartella, con la barra normale:
+## Use your own notes
+The first run creates `%LOCALAPPDATA%\Ottavio\settings.json`. Point it at your folder, with forward slashes:
 
 ```json
 {
-  "note": "C:/Users/nome/Documenti/Note",
-  "porta": 5320,
-  "cartelleConSettori": ["lavoro"],
-  "programmi": { "calcolatrice": "calc.exe" }
+  "notesFolder": "C:/Users/name/Documents/Notes",
+  "port": 5320,
+  "sectorFolders": ["lavoro"],
+  "programs": { "calcolatrice": "calc.exe" }
 }
 ```
 
-`programmi` contiene gli unici programmi che la pagina delle note può aprire.
+`programs` holds the only programs the notes page may open, keyed by the name you say out loud.
 
-Le voci sono quelle di Edge. Chi ha una chiave di Azure Speech o di ElevenLabs può metterla in `voci.json`, nella stessa cartella. Sono servizi esterni con i loro limiti e prezzi:
+The voices are Edge's own. If you have an Azure Speech or ElevenLabs key you can put it in `voices.json`, in the same folder. These are external services with their own limits and prices:
 
 ```json
-{ "azure": { "chiave": "…", "regione": "westeurope" } }
+{ "azure": { "key": "…", "region": "westeurope" } }
 ```
 
-## Da sapere prima di usarlo
-- **La pagina del PC agisce davvero sul computer.** Claude lavora in modalità automatica: ha l'istruzione di chiedere conferma prima delle azioni delicate, ma è un'istruzione, non un blocco. Meglio tenere d'occhio l'elenco delle azioni e avere un backup.
-- **La pagina delle note è in sola lettura** finché non si accende il permesso di modifica. Non può comunque eseguire comandi.
-- **Cosa esce dal computer:** le domande e le parti di note lette da Claude vanno ad Anthropic. Con il microfono acceso la voce passa dal riconoscimento vocale di Edge, e le voci «Natural» leggono il testo tramite i server Microsoft. I caratteri si scaricano da Google Fonts.
-- **Il server risponde solo a questo computer** e solo alle sue pagine: ognuna ha un codice segreto, e le richieste da altri siti vengono respinte. I dettagli e come segnalare un problema sono in [SECURITY.md](SECURITY.md).
+## Before you use it
+- **The PC page really acts on your computer.** Claude runs in auto mode: it is told to ask for confirmation before anything sensitive, but that is an instruction, not a lock. Keep an eye on the action list and keep a backup.
+- **The notes page is read-only** until you switch on editing in its settings. It can never run commands.
+- **What leaves your computer:** questions, and the parts of notes Claude reads, go to Anthropic. With the microphone on, your voice goes through Edge's speech recognition, and the «Natural» voices read text through Microsoft's servers. Fonts load from Google Fonts.
+- **The server only answers this computer**, and only its own pages: each page has a secret token, and requests from other sites are rejected. Details, and how to report a problem, are in [SECURITY.md](SECURITY.md).
 
-## Com'è fatto
-Il server è in C# (ASP.NET Core) e tiene acceso un processo di Claude Code per pagina, così le risposte partono prima. Le pagine sono in JavaScript senza librerie né passaggi di compilazione.
+## How it is built
+The server is C# on ASP.NET Core and keeps one Claude Code process warm per page, so answers start sooner. The pages are plain ES modules: no libraries, no build step.
 
 ```mermaid
 flowchart LR
-    N[Pagina note] -- codice note --> S
-    P[Pagina PC] -- codice PC --> S
-    D[App desktop Claude] -- MCP --> S
-    S[Server locale<br/>ASP.NET Core] --> M[Mappa delle note<br/>file Markdown]
-    S -- una riga JSON per messaggio --> A[Claude Code<br/>un processo per pagina]
-    S --> V[Voci esterne<br/>facoltative]
+    N[Notes page] -- notes token --> S
+    P[PC page] -- PC token --> S
+    D[Claude desktop app] -- MCP --> S
+    S[Local server<br/>ASP.NET Core] --> M[Note map<br/>Markdown files]
+    S -- one JSON line per message --> A[Claude Code<br/>one process per page]
+    S --> V[Cloud voices<br/>optional]
 ```
 
-Alcune scelte:
-- **Claude resta acceso tra una domanda e l'altra.** La prima parola arriva in pochi secondi; dopo 20 minuti senza pagine aperte il processo si spegne da solo.
-- **Una domanda nuova interrompe quella in corso**, con la richiesta di stop di Claude Code; se non risponde entro 8 secondi il processo viene chiuso.
-- **Le dipendenze si iniettano**: i test sostituiscono Claude, l'orologio e l'apertura dei programmi senza toccare il codice.
-- **La qualità è controllata dalla build**: analisi del codice al livello raccomandato, avvisi trattati come errori, formattazione verificata a ogni push, versioni dei pacchetti fissate in un solo file.
+Design notes:
+- **Claude stays alive between questions.** The first word arrives within seconds; after 20 minutes with no page open the process shuts itself down.
+- **A new question interrupts the one in progress**, using Claude Code's own interrupt request; if it does not stop within 8 seconds the process is closed.
+- **Dependencies are injected**: the tests swap in a fake Claude, a fake clock and a fake program launcher without touching the code.
+- **The build enforces quality**: code analysis at the recommended level, warnings as errors, formatting checked on every push, package versions pinned in a single file.
+- **One language per audience**: code, comments and docs in English; everything the user sees or hears in Italian. Claude's instructions are written in English and tell it to answer in Italian.
 
 ```
 src/Ottavio/
-├── Base/         impostazioni, percorsi, registro su file
-├── Note/         legge i file Markdown e costruisce la mappa
-├── Claude/       il processo di Claude: permessi, interruzioni, ripresa
-├── Voce/         voci esterne e parole straniere
-├── Sistema/      stato del PC e aperture consentite
-├── Web/          server locale, protezioni e indirizzi
-├── Estensione/   server MCP per l'app desktop di Claude
-├── Avvio/        finestre, icone, accesso
-├── Istruzioni/   il carattere di Ottavio e le sue regole, in italiano
-└── wwwroot/js/   comune/ (voce e ascolto), note/ (mappa), pc/
-test/Ottavio.Test/   67 test: il server vero con un Claude finto, e la logica delle pagine
-vault-demo/          le note inventate
+├── Core/         settings, paths, file logging
+├── Notes/        reads Markdown files and builds the map
+├── Claude/       the Claude process: permissions, interrupts, resume
+├── Speech/       cloud voices and foreign words
+├── Machine/      PC status and allowed launches
+├── Web/          local server, request guard and endpoints
+├── Extension/    MCP server for the Claude desktop app
+├── Desktop/      windows, shortcuts, sign-in
+├── Prompts/      Ottavio's character and rules
+├── Pages/        the two HTML pages
+└── wwwroot/js/   shared/ (voice and listening), notes/ (map), pc/
+test/Ottavio.Tests/   68 tests: the real server with a fake Claude, and the pages' logic
+vault-demo/           the made-up notes
 ```
 
 ```powershell
 dotnet test
 ```
 
-## Licenza
-[MIT](LICENSE). Progetto personale e indipendente, non affiliato ad Anthropic, Microsoft o Obsidian.
+## License
+[MIT](LICENSE). A personal, independent project, not affiliated with Anthropic, Microsoft or Obsidian.
