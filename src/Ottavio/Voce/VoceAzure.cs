@@ -34,7 +34,7 @@ sealed class VoceAzure(HttpClient http, ChiaviVoce chiavi, ILogger<VoceAzure> re
             using var risposta = await http.SendAsync(richiesta, fine);
             if (risposta.IsSuccessStatusCode) return await risposta.Content.ReadAsByteArrayAsync(fine);
             if (conLingue && risposta.StatusCode == HttpStatusCode.BadRequest) continue;
-            registro.LogWarning("Azure risponde {Codice}", (int)risposta.StatusCode);
+            registro.ServizioVocaleRifiuta("Azure", (int)risposta.StatusCode);
             return null;
         }
         return null;

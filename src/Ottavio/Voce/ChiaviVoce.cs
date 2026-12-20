@@ -21,6 +21,6 @@ sealed class ChiaviVoce(Percorsi percorsi, ILogger<ChiaviVoce> registro)
     {
         if (!File.Exists(percorsi.ChiaviVoce)) return null;
         try { return JsonSerializer.Deserialize<Contenuto>(File.ReadAllText(percorsi.ChiaviVoce), JsonSerializerOptions.Web); }
-        catch (Exception e) when (e is JsonException or IOException) { registro.LogWarning("voci.json non leggibile"); return null; }
+        catch (Exception e) when (e is JsonException or IOException) { registro.ChiaviVoceIlleggibili(); return null; }
     }
 }

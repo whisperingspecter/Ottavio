@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Ottavio.Test" />
+    <Using Include="Ottavio.Base" />
     <EmbeddedResource Include="Istruzioni\*.md" LogicalName="Istruzioni.%(Filename)" />
     <EmbeddedResource Include="Pagine\*.html" LogicalName="Pagine.%(Filename)" />
     <Content Include="Risorse\*" CopyToOutputDirectory="PreserveNewest" />

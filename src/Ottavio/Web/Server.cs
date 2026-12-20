@@ -50,7 +50,7 @@ static class Server
 
         var app = costruttore.Build();
         app.Services.GetRequiredService<CodiceAccesso>();   // i file dei codici devono esistere prima della prima richiesta
-        app.Services.GetRequiredService<InfoSistema>();    // l'uso del processore si misura tra due letture: la prima Ã¨ qui
+        app.Services.GetRequiredService<InfoSistema>();    // l'uso del processore si misura tra due letture: la prima è qui
         app.UsaProtezione();
         app.UseStaticFiles();
         app.MappaRotte();

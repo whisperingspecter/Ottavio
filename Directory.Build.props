@@ -4,7 +4,17 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <SatelliteResourceLanguages>it</SatelliteResourceLanguages>
+
+    <!-- ogni avviso del compilatore e delle regole di qualità ferma la build -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <Authors>whisperingspecter</Authors>
+    <Copyright>© 2026 whisperingspecter</Copyright>
+    <RepositoryUrl>https://github.com/whisperingspecter/Ottavio</RepositoryUrl>
   </PropertyGroup>
 </Project>

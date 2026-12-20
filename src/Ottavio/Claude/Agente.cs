@@ -25,9 +25,9 @@ sealed class Agente(Mestiere mestiere, IClaude claude, TimeProvider orologio, IL
     public bool Pronto => sessione is { Attiva: true };
 
     /// <summary>La pagina è aperta: serve a sapere quando spegnere Claude.</summary>
-    public void Visita() => ultimaVisita = orologio.GetTimestamp();
+    public void Visita() => Interlocked.Exchange(ref ultimaVisita, orologio.GetTimestamp());
 
-    public bool PaginaAperta => orologio.GetElapsedTime(ultimaVisita) < TimeSpan.FromSeconds(25);
+    public bool PaginaAperta => orologio.GetElapsedTime(Interlocked.Read(ref ultimaVisita)) < TimeSpan.FromSeconds(25);
 
     public async Task ChiediAsync(Domanda domanda, Func<string, Task> scrivi, CancellationToken richiesta)
     {
@@ -77,7 +77,7 @@ sealed class Agente(Mestiere mestiere, IClaude claude, TimeProvider orologio, IL
         }
         Spegni();
         conversazione = null;   // potrebbe essere proprio quella a non riaprirsi
-        registro.LogWarning("Claude si è chiuso a metà risposta");
+        registro.ClaudeChiusoAMeta();
         await scrivi(Esito("Claude si è chiuso durante la risposta"));
     }
 
@@ -111,14 +111,14 @@ sealed class Agente(Mestiere mestiere, IClaude claude, TimeProvider orologio, IL
     {
         if (Pronto || !(await claude.StatoAsync()).Collegato || !await turno.WaitAsync(0)) return;
         try { if (!Pronto) Accendi(configurazione); }
-        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { registro.LogWarning(e, "Claude non parte"); }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { registro.ClaudeNonParte(e); }
         finally { turno.Release(); }
     }
 
     /// <summary>Spegne Claude se nessuna pagina è aperta da un po'.</summary>
     public void RiposaSeInattivo()
     {
-        if (orologio.GetElapsedTime(ultimaVisita) < RiposoDopo || !turno.Wait(0)) return;
+        if (orologio.GetElapsedTime(Interlocked.Read(ref ultimaVisita)) < RiposoDopo || !turno.Wait(0)) return;
         try { Spegni(); }
         finally { turno.Release(); }
     }

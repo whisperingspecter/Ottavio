@@ -1,0 +1,32 @@
+name: rilascio
+
+# un'etichetta come v1.0.0 crea la versione scaricabile: un solo .exe che non chiede di installare .NET
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  rilascio:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Test
+        run: dotnet test Ottavio.slnx -c Release
+      - name: Pubblica
+        run: >
+          dotnet publish src/Ottavio -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none
+          -p:Version=$("${{ github.ref_name }}".TrimStart('v')) -o pubblica
+      - name: Comprimi
+        run: Compress-Archive -Path pubblica/* -DestinationPath "Ottavio-${{ github.ref_name }}-win-x64.zip"
+      - name: Crea la versione
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" "Ottavio-${{ github.ref_name }}-win-x64.zip" --title "Ottavio ${{ github.ref_name }}" --notes-file CHANGELOG.md

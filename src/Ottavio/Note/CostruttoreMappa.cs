@@ -118,8 +118,13 @@ sealed class CostruttoreMappa(Impostazioni impostazioni)
             var parti = c.Split('/');
             nodi.Add(new Nodo
             {
-                Id = IdCartella(c), Titolo = parti[^1], Percorso = c, Cartella = c, Genere = "cartella",
-                Settore = Settore(parti), Livello = parti.Length,
+                Id = IdCartella(c),
+                Titolo = parti[^1],
+                Percorso = c,
+                Cartella = c,
+                Genere = "cartella",
+                Settore = Settore(parti),
+                Livello = parti.Length,
             });
             var sopra = Madre(c) is { Length: > 0 } madre ? IdCartella(madre) : indice;
             if (sopra is not null) archi.Add(new Arco(IdCartella(c), sopra, "struttura"));

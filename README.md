@@ -1,6 +1,13 @@
 # 🎩 Ottavio
 
+[![test](https://github.com/whisperingspecter/Ottavio/actions/workflows/test.yml/badge.svg)](https://github.com/whisperingspecter/Ottavio/actions/workflows/test.yml)
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
+[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)](#cosa-serve)
+[![Licenza MIT](https://img.shields.io/badge/licenza-MIT-green)](LICENSE)
+
 Un maggiordomo digitale per Windows: gli parli, lui trova le tue note, risponde e, se glielo chiedi, si occupa anche del computer. Con il papillon, e sempre dandoti del lei.
+
+> **In English:** Ottavio is a voice-driven digital butler for Windows. It draws your Markdown notes (e.g. an Obsidian vault) as a 3D map, answers questions about them through Claude Code, and can operate your PC while listing every command it runs. C# / ASP.NET Core server, dependency-free ES modules, 67 automated tests. The interface speaks Italian.
 
 ![La mappa delle note in 3D, con una nota scelta e i suoi collegamenti](docs/anteprima.jpg)
 
@@ -23,10 +30,18 @@ Si può anche aggiungere all'app desktop di Claude come estensione, e parlare a 
 
 ## Cosa serve
 - Windows 10 (2004) o 11, con Microsoft Edge
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
 - [Claude Code](https://claude.com/claude-code) con un account che lo include. Le domande consumano i limiti di quell'account. Senza Claude funzionano comunque la mappa e i comandi semplici.
 
-## Avviare
+## Scaricare
+Nella pagina [Releases](https://github.com/whisperingspecter/Ottavio/releases) c'è uno zip con `Ottavio.exe`, che non chiede di installare .NET. Si estrae in una cartella che resta al suo posto e si avvia; per le icone sul desktop:
+
+```powershell
+.\Ottavio.exe installa
+```
+
+## Avviare dal codice
+Serve il [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
 ```powershell
 dotnet run --project src/Ottavio -c Release
 ```
@@ -73,13 +88,30 @@ Le voci sono quelle di Edge. Chi ha una chiave di Azure Speech o di ElevenLabs p
 - **La pagina del PC agisce davvero sul computer.** Claude lavora in modalità automatica: ha l'istruzione di chiedere conferma prima delle azioni delicate, ma è un'istruzione, non un blocco. Meglio tenere d'occhio l'elenco delle azioni e avere un backup.
 - **La pagina delle note è in sola lettura** finché non si accende il permesso di modifica. Non può comunque eseguire comandi.
 - **Cosa esce dal computer:** le domande e le parti di note lette da Claude vanno ad Anthropic. Con il microfono acceso la voce passa dal riconoscimento vocale di Edge, e le voci «Natural» leggono il testo tramite i server Microsoft. I caratteri si scaricano da Google Fonts.
-- **Il server risponde solo a questo computer** e solo alle sue pagine: ognuna ha un codice segreto, e le richieste da altri siti vengono respinte.
+- **Il server risponde solo a questo computer** e solo alle sue pagine: ognuna ha un codice segreto, e le richieste da altri siti vengono respinte. I dettagli e come segnalare un problema sono in [SECURITY.md](SECURITY.md).
 
 ## Com'è fatto
 Il server è in C# (ASP.NET Core) e tiene acceso un processo di Claude Code per pagina, così le risposte partono prima. Le pagine sono in JavaScript senza librerie né passaggi di compilazione.
 
+```mermaid
+flowchart LR
+    N[Pagina note] -- codice note --> S
+    P[Pagina PC] -- codice PC --> S
+    D[App desktop Claude] -- MCP --> S
+    S[Server locale<br/>ASP.NET Core] --> M[Mappa delle note<br/>file Markdown]
+    S -- una riga JSON per messaggio --> A[Claude Code<br/>un processo per pagina]
+    S --> V[Voci esterne<br/>facoltative]
+```
+
+Alcune scelte:
+- **Claude resta acceso tra una domanda e l'altra.** La prima parola arriva in pochi secondi; dopo 20 minuti senza pagine aperte il processo si spegne da solo.
+- **Una domanda nuova interrompe quella in corso**, con la richiesta di stop di Claude Code; se non risponde entro 8 secondi il processo viene chiuso.
+- **Le dipendenze si iniettano**: i test sostituiscono Claude, l'orologio e l'apertura dei programmi senza toccare il codice.
+- **La qualità è controllata dalla build**: analisi del codice al livello raccomandato, avvisi trattati come errori, formattazione verificata a ogni push, versioni dei pacchetti fissate in un solo file.
+
 ```
 src/Ottavio/
+├── Base/         impostazioni, percorsi, registro su file
 ├── Note/         legge i file Markdown e costruisce la mappa
 ├── Claude/       il processo di Claude: permessi, interruzioni, ripresa
 ├── Voce/         voci esterne e parole straniere

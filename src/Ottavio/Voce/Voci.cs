@@ -16,10 +16,10 @@ sealed class Voci(IEnumerable<IVoce> servizi, ILogger<Voci> registro)
     public async Task<byte[]?> LeggiAsync(string testo, string voce, CancellationToken fine)
     {
         if (testo.Length > TestoMassimo) testo = testo[..TestoMassimo];
-        foreach (var servizio in servizi.OrderByDescending(s => voce.StartsWith(s.Prefisso)))
+        foreach (var servizio in servizi.OrderByDescending(s => voce.StartsWith(s.Prefisso, StringComparison.Ordinal)))
         {
             // l'identificativo di una voce vale solo per il suo servizio
-            var nome = voce.StartsWith(servizio.Prefisso) ? voce : servizio.Prefisso;
+            var nome = voce.StartsWith(servizio.Prefisso, StringComparison.Ordinal) ? voce : servizio.Prefisso;
             if (await ProvaAsync(() => servizio.LeggiAsync(testo, nome, fine)) is { Length: > 0 } audio) return audio;
         }
         return null;
@@ -30,7 +30,7 @@ sealed class Voci(IEnumerable<IVoce> servizi, ILogger<Voci> registro)
         try { return await azione(); }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
-            registro.LogWarning("servizio vocale non raggiungibile: {Errore}", e.GetType().Name);
+            registro.ServizioVocaleIrraggiungibile(e.GetType().Name);
             return null;
         }
     }

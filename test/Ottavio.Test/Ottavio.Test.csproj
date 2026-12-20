@@ -6,9 +6,9 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="MSTest" Version="4.0.2" />
+    <PackageReference Include="MSTest" />
     <!-- esegue i moduli JavaScript delle pagine dentro i test, senza bisogno di Node -->
-    <PackageReference Include="Jint" Version="4.*" />
+    <PackageReference Include="Jint" />
     <ProjectReference Include="..\..\src\Ottavio\Ottavio.csproj" />
   </ItemGroup>
 

@@ -8,8 +8,20 @@ static partial class ParoleStraniere
 {
     static readonly Dictionary<string, string> Lingue = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["en"] = "en-GB", ["de"] = "de-DE", ["fr"] = "fr-FR", ["es"] = "es-ES", ["pt"] = "pt-PT", ["ja"] = "ja-JP", ["zh"] = "zh-CN",
-        ["ru"] = "ru-RU", ["nl"] = "nl-NL", ["sv"] = "sv-SE", ["pl"] = "pl-PL", ["ko"] = "ko-KR", ["el"] = "el-GR", ["ar"] = "ar-SA",
+        ["en"] = "en-GB",
+        ["de"] = "de-DE",
+        ["fr"] = "fr-FR",
+        ["es"] = "es-ES",
+        ["pt"] = "pt-PT",
+        ["ja"] = "ja-JP",
+        ["zh"] = "zh-CN",
+        ["ru"] = "ru-RU",
+        ["nl"] = "nl-NL",
+        ["sv"] = "sv-SE",
+        ["pl"] = "pl-PL",
+        ["ko"] = "ko-KR",
+        ["el"] = "el-GR",
+        ["ar"] = "ar-SA",
     };
 
     public static string Togli(string testo) => Graffe().Replace(Segno().Replace(testo, "$2"), "");

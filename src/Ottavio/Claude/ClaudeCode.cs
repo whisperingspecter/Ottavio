@@ -5,7 +5,7 @@ using System.Threading.Channels;
 
 namespace Ottavio.Claude;
 
-sealed class ClaudeCode(ILogger<ClaudeCode> registro) : IClaude
+sealed class ClaudeCode(ILogger<ClaudeCode> registro) : IClaude, IDisposable
 {
     readonly SemaphoreSlim controllo = new(1);
     StatoClaude? stato;
@@ -53,7 +53,7 @@ sealed class ClaudeCode(ILogger<ClaudeCode> registro) : IClaude
         }
         catch (Exception e) when (e is JsonException or OperationCanceledException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
-            registro.LogWarning(e, "stato di Claude non leggibile");
+            registro.StatoClaudeIlleggibile(e);
             return false;
         }
     }
@@ -63,7 +63,7 @@ sealed class ClaudeCode(ILogger<ClaudeCode> registro) : IClaude
         var info = Nascosto(programma ?? throw new InvalidOperationException("Claude Code non trovato"), argomenti);
         info.WorkingDirectory = cartella;
         var processo = Process.Start(info) ?? throw new InvalidOperationException("Claude Code non parte");
-        registro.LogInformation("Claude acceso, processo {Id}", processo.Id);
+        registro.ClaudeAcceso(processo.Id);
         return new Sessione(processo);
     }
 
@@ -76,6 +76,8 @@ sealed class ClaudeCode(ILogger<ClaudeCode> registro) : IClaude
         StandardOutputEncoding = Encoding.UTF8,
         StandardInputEncoding = new UTF8Encoding(false),
     };
+
+    public void Dispose() => controllo.Dispose();
 
     sealed class Sessione : ISessioneClaude
     {

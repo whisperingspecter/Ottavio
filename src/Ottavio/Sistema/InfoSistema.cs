@@ -70,7 +70,7 @@ sealed partial class InfoSistema
     [StructLayout(LayoutKind.Sequential)]
     struct Corrente { public byte Rete, Batteria, Percentuale, Risparmio; public int Secondi, SecondiPieni; }
 
-    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GlobalMemoryStatusEx(ref Memoria m);
-    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetSystemPowerStatus(out Corrente c);
-    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetSystemTimes(out ulong fermo, out ulong nucleo, out ulong utente);
+    [LibraryImport("kernel32.dll")][return: MarshalAs(UnmanagedType.Bool)] private static partial bool GlobalMemoryStatusEx(ref Memoria m);
+    [LibraryImport("kernel32.dll")][return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetSystemPowerStatus(out Corrente c);
+    [LibraryImport("kernel32.dll")][return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetSystemTimes(out ulong fermo, out ulong nucleo, out ulong utente);
 }

@@ -6,6 +6,8 @@ namespace Ottavio.Estensione;
 /// <summary>Crea il file .mcpb che collega l'app Claude a questo programma.</summary>
 static class PacchettoEstensione
 {
+    static readonly JsonSerializerOptions Formato = new() { WriteIndented = true };
+
     public static void Crea(string file)
     {
         var programma = Environment.ProcessPath!;
@@ -22,7 +24,7 @@ static class PacchettoEstensione
                 icon = "icona.png",
                 server = new { type = "binary", entry_point = "avvio.txt", mcp_config = new { command = programma, args = new[] { "mcp" } } },
                 compatibility = new { platforms = new[] { "win32" } },
-            }, new JsonSerializerOptions { WriteIndented = true });
+            }, Formato);
         zip.CreateEntryFromFile(Path.Combine(AppContext.BaseDirectory, "Risorse", "icona.png"), "icona.png");
         using var nota = new StreamWriter(zip.CreateEntry("avvio.txt").Open());
         nota.Write("Il programma vero sta fuori dal pacchetto: " + programma);
